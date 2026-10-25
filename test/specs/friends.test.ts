@@ -10,6 +10,7 @@ import {
   follow,
   getFriend,
   getHovercard,
+  getProfile,
   ignoreFollowerRequests,
   listBlocked,
   listFollowerRequests,
@@ -110,6 +111,93 @@ describe('friends', () => {
 
     const { bio } = await getHovercard(id);
     expect(bio).toStrictEqual(decodeHTML(mock.bio));
+  });
+
+  it(`can read a friend's profile`, async () => {
+    const mock = {
+      id: Math.ceil(Math.random() * 1000),
+      viewerId: Math.ceil(Math.random() * 1000),
+      username: randomString(),
+      fullName: `${randomString()}&egrave;`,
+      avatarUrl: `https://example.com/${randomString()}.jpg`,
+      bio: `${randomString()} &amp; ${randomString()}`,
+      locked: false,
+      messages: Math.ceil(Math.random() * 1000),
+      followers: Math.ceil(Math.random() * 1000),
+      following: Math.ceil(Math.random() * 1000),
+      comments: Math.ceil(Math.random() * 1000),
+      action: 'unfollow',
+      blocked: true,
+    };
+    const page = context.engine.renderFile('./test/fixtures/profile.html', mock);
+
+    fetchMock.get(endpoints.profile(mock.username).toString(), page);
+
+    expect(await getProfile(mock.username)).toStrictEqual({
+      id: mock.id,
+      username: mock.username,
+      fullName: decodeHTML(mock.fullName),
+      avatarUrl: mock.avatarUrl,
+      bio: decodeHTML(mock.bio),
+      locked: false,
+      rssUrl: endpoints.rss(mock.username).href,
+      messages: mock.messages,
+      followers: mock.followers,
+      following: mock.following,
+      comments: mock.comments,
+      followed: true,
+      blocked: true,
+    });
+  });
+
+  it('can read a friend profile not followed yet', async () => {
+    const mock = {
+      id: Math.ceil(Math.random() * 1000),
+      viewerId: Math.ceil(Math.random() * 1000),
+      username: randomString(),
+      fullName: randomString(),
+      action: 'follow',
+      blocked: false,
+    };
+    const page = context.engine.renderFile('./test/fixtures/profile.html', mock);
+
+    fetchMock.get(endpoints.profile(mock.username).toString(), page);
+
+    const profile = await getProfile(mock.username);
+    expect(profile.id).toStrictEqual(mock.id);
+    expect(profile.followed).toStrictEqual(false);
+    expect(profile.blocked).toStrictEqual(false);
+  });
+
+  it('can read my own private profile', async () => {
+    const mock = {
+      viewerId: Math.ceil(Math.random() * 1000),
+      username: randomString(),
+      fullName: randomString(),
+      bio: randomString(),
+      locked: true,
+      messages: 3,
+    };
+    const page = context.engine.renderFile('./test/fixtures/profile.html', mock);
+
+    fetchMock.get(endpoints.profile(mock.username).toString(), page);
+
+    const profile = await getProfile(mock.username);
+    expect(profile.id).toStrictEqual(mock.viewerId);
+    expect(profile.fullName).toStrictEqual(mock.fullName);
+    expect(profile.bio).toStrictEqual(mock.bio);
+    expect(profile.locked).toStrictEqual(true);
+    expect(profile.rssUrl).toBeUndefined();
+    expect(profile.messages).toStrictEqual(3);
+    expect(profile.followed).toBeUndefined();
+    expect(profile.blocked).toBeUndefined();
+  });
+
+  it('rejects pages without a user profile', async () => {
+    const username = randomString();
+    fetchMock.get(endpoints.profile(username).toString(), '<html><title>Page not found...</title></html>');
+
+    await expect(getProfile(username)).rejects.toThrow(UnexpectedResponseException);
   });
 
   it('can list followers', async () => {
