@@ -5,7 +5,7 @@ import { ffetch } from '@support/client';
 import { UnexpectedResponseException } from '@support/exceptions';
 
 import endpoints from './endpoints';
-import { FollowersResponse, HovercardResponse } from './types';
+import { FollowersResponse, HovercardResponse, ProfileResponse } from './types';
 import { decodeUser } from './utils';
 import feedEndpoints from '../feed/endpoints';
 
@@ -35,6 +35,44 @@ export const getHovercard = async (id: number): Promise<HovercardResponse> => {
     bio: decodeHTML(hovercard.bio),
     name: decodeHTML(hovercard.name),
   });
+};
+
+const stripTags = (html: string) => decodeHTML(html.replace(/<[^>]*>/g, '')).trim();
+
+export const getProfile = async (username: string): Promise<ProfileResponse> => {
+  const response = await ffetch(endpoints.profile(username));
+  const page = await response.text();
+
+  const header = /<div class="media span9">(?<media>[\s\S]*?)<div class="span3">(?<stats>[\s\S]*?)<\/div>/.exec(
+    page,
+  )?.groups;
+  if (!header) {
+    throw new UnexpectedResponseException(response, {
+      reason: `Page does not contain a user profile for ${username}`,
+    });
+  }
+
+  const heading = /<h4 class="media-heading">(?<name>[\s\S]*?)<\/h4>(?<bio>[\s\S]*?)<br>/.exec(header.media)?.groups;
+  const count = (label: string) => parseInt(new RegExp(`${label}:\\s*(\\d+)`).exec(header.stats)?.[1] ?? '0', 10);
+  const id = /data-uid="(\d+)"/.exec(page)?.[1] ?? /var\s+userId\s*=\s*(\d+)/.exec(page)?.[1];
+  const followButton = /class="btn[^"]*\s(un)?follow\s/.exec(page);
+  const blockButton = /onclick="(un)?block\('\d+'\)"/.exec(page);
+
+  return {
+    id: id ? parseInt(id, 10) : undefined,
+    username,
+    fullName: stripTags(heading?.name ?? ''),
+    avatarUrl: /<img class="img64[^"]*" src="([^"]*)"/.exec(header.media)?.[1] ?? '',
+    bio: stripTags(heading?.bio ?? ''),
+    locked: !!heading?.name.includes('private.png'),
+    rssUrl: header.media.includes('alt="rss"') ? endpoints.rss(username).href : undefined,
+    messages: count('Messages'),
+    followers: count('Followers'),
+    following: count('Following'),
+    comments: count('Comments'),
+    followed: followButton ? !!followButton[1] : undefined,
+    blocked: blockButton ? !!blockButton[1] : undefined,
+  };
 };
 
 export const listFollowers = async () => {

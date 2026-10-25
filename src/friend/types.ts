@@ -21,3 +21,19 @@ export type HovercardResponse = {
   name: string;
   username: string;
 };
+
+export type ProfileResponse = {
+  id?: number;
+  username: string;
+  fullName: string;
+  avatarUrl: string;
+  bio: string;
+  locked: boolean;
+  rssUrl?: string;
+  messages: number;
+  followers: number;
+  following: number;
+  comments: number;
+  followed?: boolean;
+  blocked?: boolean;
+};

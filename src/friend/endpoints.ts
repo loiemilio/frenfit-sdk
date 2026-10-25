@@ -25,6 +25,8 @@ export default {
     return frontendURL('followingRequest/ignore');
   },
   hovercard: (id: number) => frontendURL('feed/hovercard?id={id}', { id }),
+  profile: (username: string) => frontendURL('{username}', { username: encodeURIComponent(username) }),
+  rss: (username: string) => frontendURL('rss/{username}', { username: encodeURIComponent(username) }),
   unblock: (id: number) => frontendURL('user/unblock?id={id}', { id }),
   unfollow: (id: number) => frontendURL('user/unfollow?id={id}', { id }),
   get removeFollowerRequests() {
