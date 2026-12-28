@@ -1,5 +1,12 @@
 import { EntryLink, LinkType, Message } from '@frenfit-types';
 import { decodeEntry, decodeLink } from '@sdk/feed';
+import configuration, { configure } from '@sdk/support/configuration';
+
+const defaults = { ...configuration };
+
+afterEach(() => {
+  configure(defaults);
+});
 
 const link = (overrides: Partial<EntryLink>): EntryLink =>
   Object.assign(
@@ -194,6 +201,20 @@ describe('decodeLink', () => {
       }),
     );
     expect(decoded.thumbnail).toEqual('');
+  });
+
+  test('does not upgrade image URLs when the SDK talks over http://', () => {
+    configure({ frenfitAddress: 'http://localhost:8081/frenfit' });
+
+    const decoded = decodeLink(
+      link({
+        address: 'http://i.imgur.com/qfUhh5n.jpeg',
+        thumbnail: 'http://i.imgur.com/qfUhh5nt.jpeg',
+        type: LinkType.Image,
+      }),
+    );
+    expect(decoded.address).toEqual('http://i.imgur.com/qfUhh5n.jpeg');
+    expect(decoded.thumbnail).toEqual('http://i.imgur.com/qfUhh5nt.jpeg');
   });
 
   test('leaves non-image link addresses as the server sent them', () => {

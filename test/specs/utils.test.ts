@@ -1,6 +1,23 @@
 import { User } from '@frenfit-types';
 import { decodeUser } from '@sdk/friend';
+import configuration, { configure } from '@sdk/support/configuration';
 import { upgradeToHttps } from '@support/utils';
+
+const defaults = { ...configuration };
+
+afterEach(() => {
+  configure(defaults);
+});
+
+const user = (overrides: Partial<User>): User =>
+  Object.assign(
+    {
+      fullName: 'Test User',
+      id: 1,
+      username: 'testuser',
+    },
+    overrides,
+  );
 
 describe('upgradeToHttps', () => {
   test('upgrades an http:// URL to https://', () => {
@@ -23,17 +40,24 @@ describe('upgradeToHttps', () => {
   );
 });
 
-describe('decodeUser', () => {
-  const user = (overrides: Partial<User>): User =>
-    Object.assign(
-      {
-        fullName: 'Test User',
-        id: 1,
-        username: 'testuser',
-      },
-      overrides,
-    );
+describe('upgradeToHttps gating', () => {
+  test('does not upgrade when the SDK talks over http://', () => {
+    configure({ frenfitAddress: 'http://localhost:8081/frenfit' });
 
+    expect(upgradeToHttps('http://i.imgur.com/n07MmDc.jpg')).toEqual('http://i.imgur.com/n07MmDc.jpg');
+    expect(decodeUser(user({ avatarUrl: 'http://i.imgur.com/n07MmDc.jpg' })).avatarUrl).toEqual(
+      'http://i.imgur.com/n07MmDc.jpg',
+    );
+  });
+
+  test('upgrades when the SDK talks over https://', () => {
+    configure({ frenfitAddress: 'https://frenfit.local.gkops.net/frenfit' });
+
+    expect(upgradeToHttps('http://i.imgur.com/n07MmDc.jpg')).toEqual('https://i.imgur.com/n07MmDc.jpg');
+  });
+});
+
+describe('decodeUser', () => {
   test('upgrades an http:// avatarUrl to https://', () => {
     expect(decodeUser(user({ avatarUrl: 'http://i.imgur.com/n07MmDc.jpg' })).avatarUrl).toEqual(
       'https://i.imgur.com/n07MmDc.jpg',
