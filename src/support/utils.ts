@@ -1,9 +1,6 @@
 import configuration from '@support/configuration';
 
-// The server returns http:// URLs for images (imgur, gravatar, pinimg, …).
-// Those only load as mixed content when the client is talking to the SDK
-// over HTTPS, so rewrite them to https:// in that case only; other schemes
-// and relative URLs are left untouched.
+// Mixed content only matters when the SDK itself talks over HTTPS.
 export const upgradeToHttps = (url: string): string =>
   /^https:\/\//i.test(configuration.frenfitAddress) ? url.replace(/^http:\/\//i, 'https://') : url;
 

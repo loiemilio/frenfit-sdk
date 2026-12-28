@@ -25,9 +25,7 @@ const isImageUrl = (url: string): boolean => {
 };
 
 export const decodeLink = (link: EntryLink): EntryLink => {
-  // Image addresses and thumbnails are loaded as subresources, so upgrade
-  // them to https://; other link types navigate, and their addresses are
-  // left as the server sent them
+  // Only Image links load as subresources; other addresses are navigations.
   const address = link.type === LinkType.Image ? upgradeToHttps(link.address) : link.address;
   const thumbnail = link.thumbnail ? upgradeToHttps(link.thumbnail) : link.thumbnail;
 
