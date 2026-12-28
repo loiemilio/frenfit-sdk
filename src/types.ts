@@ -1,5 +1,9 @@
 export type Values<T> = T[keyof T];
 
+import type { RichTextSegment } from '@support/richText';
+
+export type { RichTextSegment };
+
 export type Comment = {
   blocked: boolean;
   class: 'it.senape.ff.dto.CommentDto';
@@ -16,6 +20,7 @@ export type Comment = {
   origin?: Origin;
   sender: User;
   text: string | 'Comment hidden' | 'Commento nascosto';
+  segments: RichTextSegment[];
   uuid?: string;
 };
 
@@ -73,6 +78,7 @@ export type Message = {
   providers: Recipient[];
   sender: User;
   text: string;
+  segments: RichTextSegment[];
   totalComments: number;
   // type: null; ??
   visibility: Visibility;

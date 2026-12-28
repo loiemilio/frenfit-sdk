@@ -8,3 +8,5 @@ export * from './trash';
 export { configure } from './support/configuration';
 export type { Configuration } from './support/configuration';
 export { setStorage } from './support/store';
+export { parseRichText } from './support/richText';
+export type { RichTextSegment } from './support/richText';

@@ -2,6 +2,7 @@ import { decodeHTML } from 'entities';
 
 import { MyPreference } from '@frenfit-types';
 import { ffetch } from '@support/client';
+import { parseRichText } from '@support/richText';
 
 import endpoints from './endpoints';
 import { AddCommentRequest, AddCommentResponse } from './types';
@@ -27,6 +28,7 @@ export const addComment = async (entryId: number, request: AddCommentRequest) =>
   });
 
   const comment = (await addCommentResponse.json()) as AddCommentResponse;
+  const text = decodeHTML(comment.text);
 
   return {
     blocked: false,
@@ -42,7 +44,8 @@ export const addComment = async (entryId: number, request: AddCommentRequest) =>
     myPreference: MyPreference.none,
     origin: undefined,
     sender,
-    text: decodeHTML(comment.text),
+    text,
+    segments: parseRichText(text),
   };
 };
 

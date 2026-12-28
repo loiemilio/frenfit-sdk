@@ -4,6 +4,7 @@ import { LinkType } from '@frenfit-types';
 import type { EntryLink, Message, Recipient } from '@frenfit-types';
 import { decodeComment } from '@sdk/comment';
 import { decodeUser } from '@sdk/friend';
+import { parseRichText } from '@support/richText';
 import { upgradeToHttps } from '@support/utils';
 
 const IMAGE_EXTENSIONS = ['.avif', '.bmp', '.gif', '.jpeg', '.jpg', '.png', '.svg', '.webp'];
@@ -35,8 +36,10 @@ export const decodeLink = (link: EntryLink): EntryLink => {
   });
 };
 
-export const decodeEntry = (entry: Message): Message =>
-  Object.assign({}, entry, {
+export const decodeEntry = (entry: Message): Message => {
+  const text = decodeHTML(entry.text);
+
+  return Object.assign({}, entry, {
     comments: (entry.comments || []).map(decodeComment),
     dislikers: (entry.dislikers || []).map(decodeUser),
     firstComment: entry.firstComment ? decodeComment(entry.firstComment) : undefined,
@@ -46,8 +49,10 @@ export const decodeEntry = (entry: Message): Message =>
     origin: entry.origin ? decodeHTML(entry.origin) : undefined,
     providers: entry.providers.map(decodeRecipient),
     sender: decodeUser(entry.sender),
-    text: decodeHTML(entry.text),
+    text,
+    segments: parseRichText(text),
   });
+};
 
 export const decodeRecipient = (recipient: Recipient) =>
   Object.assign({}, recipient, {
