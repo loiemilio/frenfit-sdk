@@ -1,6 +1,6 @@
 {
   "name": "frenfit-sdk",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "A TypeScript ready SDK for building applications on Frenf.it APIs and web pages.",
   "author": "Emilio Loi",
   "license": "GPL-3.0-or-later",
