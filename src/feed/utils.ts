@@ -1,8 +1,10 @@
 import { decodeHTML } from 'entities';
 
+import { LinkType } from '@frenfit-types';
 import type { EntryLink, Message, Recipient } from '@frenfit-types';
 import { decodeComment } from '@sdk/comment';
 import { decodeUser } from '@sdk/friend';
+import { upgradeToHttps } from '@support/utils';
 
 const IMAGE_EXTENSIONS = ['.avif', '.bmp', '.gif', '.jpeg', '.jpg', '.png', '.svg', '.webp'];
 
@@ -22,10 +24,16 @@ const isImageUrl = (url: string): boolean => {
   }
 };
 
-export const decodeLink = (link: EntryLink): EntryLink =>
-  Object.assign({}, link, {
-    thumbnail: link.thumbnail && link.thumbnail !== link.address && isImageUrl(link.thumbnail) ? link.thumbnail : '',
+export const decodeLink = (link: EntryLink): EntryLink => {
+  // Only Image links load as subresources; other addresses are navigations.
+  const address = link.type === LinkType.Image ? upgradeToHttps(link.address) : link.address;
+  const thumbnail = link.thumbnail ? upgradeToHttps(link.thumbnail) : link.thumbnail;
+
+  return Object.assign({}, link, {
+    address,
+    thumbnail: thumbnail && thumbnail !== address && isImageUrl(thumbnail) ? thumbnail : '',
   });
+};
 
 export const decodeEntry = (entry: Message): Message =>
   Object.assign({}, entry, {

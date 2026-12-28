@@ -150,6 +150,29 @@ describe('friends', () => {
     });
   });
 
+  it(`upgrades an http:// avatarUrl from a friend's profile to https://`, async () => {
+    const mock = {
+      id: Math.ceil(Math.random() * 1000),
+      viewerId: Math.ceil(Math.random() * 1000),
+      username: randomString(),
+      fullName: randomString(),
+      avatarUrl: 'http://i.imgur.com/n07MmDc.jpg',
+      bio: randomString(),
+      locked: false,
+      messages: 1,
+      followers: 1,
+      following: 1,
+      comments: 1,
+      action: 'unfollow',
+      blocked: false,
+    };
+    const page = context.engine.renderFile('./test/fixtures/profile.html', mock);
+
+    fetchMock.get(endpoints.profile(mock.username).toString(), page);
+
+    expect((await getProfile(mock.username)).avatarUrl).toStrictEqual('https://i.imgur.com/n07MmDc.jpg');
+  });
+
   it('can read a friend profile not followed yet', async () => {
     const mock = {
       id: Math.ceil(Math.random() * 1000),
