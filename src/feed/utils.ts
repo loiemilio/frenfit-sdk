@@ -12,8 +12,11 @@ const IMAGE_EXTENSIONS = ['.avif', '.bmp', '.gif', '.jpeg', '.jpg', '.png', '.sv
 // are pages, not images, so both are cleared here.
 const isImageUrl = (url: string): boolean => {
   try {
-    const { pathname } = new URL(url);
-    return IMAGE_EXTENSIONS.some(extension => pathname.toLowerCase().endsWith(extension));
+    const { pathname, protocol } = new URL(url);
+    return (
+      (protocol === 'http:' || protocol === 'https:') &&
+      IMAGE_EXTENSIONS.some(extension => pathname.toLowerCase().endsWith(extension))
+    );
   } catch {
     return false;
   }
