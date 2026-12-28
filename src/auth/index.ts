@@ -1,6 +1,7 @@
 import { clearData, ffetch } from '@support/client';
 import { InvalidCredentialsException, UnexpectedResponseException } from '@support/exceptions';
 import store, { ME_KEY } from '@support/store';
+import { upgradeToHttps } from '@support/utils';
 
 import { clearAuthCookies, getAuthCookies } from './cookies';
 import endpoints from './endpoints';
@@ -65,7 +66,7 @@ export const getMe = async (fetch = false): Promise<MeResponse> => {
   }
 
   return {
-    avatarUrl: me.avatarUrl,
+    avatarUrl: me.avatarUrl ? upgradeToHttps(me.avatarUrl) : me.avatarUrl,
     fullName: me.fullName,
     id: me.id,
     locked: me.locked,

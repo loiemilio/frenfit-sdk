@@ -3,6 +3,7 @@ import { decodeHTML } from 'entities';
 import type { User } from '@frenfit-types';
 import { ffetch } from '@support/client';
 import { UnexpectedResponseException } from '@support/exceptions';
+import { upgradeToHttps } from '@support/utils';
 
 import endpoints from './endpoints';
 import { FollowersResponse, HovercardResponse, ProfileResponse } from './types';
@@ -22,7 +23,7 @@ export const getFriend = async (id: number) => {
     following: content.action === 'unfollow',
     fullName: content.name,
     username: content.username,
-    avatarUrl: content.image,
+    avatarUrl: upgradeToHttps(content.image),
   } as User;
 };
 
@@ -33,6 +34,7 @@ export const getHovercard = async (id: number): Promise<HovercardResponse> => {
 
   return Object.assign(hovercard, {
     bio: decodeHTML(hovercard.bio),
+    image: upgradeToHttps(hovercard.image),
     name: decodeHTML(hovercard.name),
   });
 };
@@ -62,7 +64,7 @@ export const getProfile = async (username: string): Promise<ProfileResponse> => 
     id: id ? parseInt(id, 10) : undefined,
     username,
     fullName: stripTags(heading?.name ?? ''),
-    avatarUrl: /<img class="img64[^"]*" src="([^"]*)"/.exec(header.media)?.[1] ?? '',
+    avatarUrl: upgradeToHttps(/<img class="img64[^"]*" src="([^"]*)"/.exec(header.media)?.[1] ?? ''),
     bio: stripTags(heading?.bio ?? ''),
     locked: !!heading?.name.includes('private.png'),
     rssUrl: header.media.includes('alt="rss"') ? endpoints.rss(username).href : undefined,

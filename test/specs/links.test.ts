@@ -69,7 +69,7 @@ describe('decodeLink', () => {
     expect(decoded.thumbnail).toEqual('https://i.ytimg.com/vi/SHUvSffmLIQ/hqdefault.jpg');
   });
 
-  test('keeps the thumbnail variant of an image link', () => {
+  test('keeps the thumbnail variant of an image link, upgraded to https://', () => {
     const decoded = decodeLink(
       link({
         address: 'https://i.imgur.com/qfUhh5n.jpeg',
@@ -77,7 +77,7 @@ describe('decodeLink', () => {
         type: LinkType.Image,
       }),
     );
-    expect(decoded.thumbnail).toEqual('http://i.imgur.com/qfUhh5nt.jpeg');
+    expect(decoded.thumbnail).toEqual('https://i.imgur.com/qfUhh5nt.jpeg');
   });
 
   test('keeps an image thumbnail with a query string', () => {
@@ -161,6 +161,55 @@ describe('decodeLink', () => {
     expect(input.thumbnail).toEqual('https://krillion.io/');
     expect({ ...decoded, thumbnail: input.thumbnail }).toEqual(input);
   });
+
+  test('upgrades an http:// image address and thumbnail to https://', () => {
+    const decoded = decodeLink(
+      link({
+        address: 'http://i.imgur.com/qfUhh5n.jpeg',
+        thumbnail: 'http://i.imgur.com/qfUhh5nt.jpeg',
+        type: LinkType.Image,
+      }),
+    );
+    expect(decoded.address).toEqual('https://i.imgur.com/qfUhh5n.jpeg');
+    expect(decoded.thumbnail).toEqual('https://i.imgur.com/qfUhh5nt.jpeg');
+  });
+
+  test('upgrades an http:// thumbnail kept for a video link', () => {
+    const decoded = decodeLink(
+      link({
+        address: 'https://www.youtube.com/watch?v=SHUvSffmLIQ',
+        thumbnail: 'http://i.ytimg.com/vi/SHUvSffmLIQ/hqdefault.jpg',
+        type: LinkType.Video,
+      }),
+    );
+    expect(decoded.thumbnail).toEqual('https://i.ytimg.com/vi/SHUvSffmLIQ/hqdefault.jpg');
+  });
+
+  test('clears a thumbnail that only differs from the address by scheme', () => {
+    const decoded = decodeLink(
+      link({
+        address: 'http://i.imgur.com/qfUhh5n.jpeg',
+        thumbnail: 'https://i.imgur.com/qfUhh5n.jpeg',
+        type: LinkType.Image,
+      }),
+    );
+    expect(decoded.thumbnail).toEqual('');
+  });
+
+  test('leaves non-image link addresses as the server sent them', () => {
+    expect(decodeLink(link({ address: 'http://example.com/article', thumbnail: '' })).address).toEqual(
+      'http://example.com/article',
+    );
+    expect(
+      decodeLink(
+        link({
+          address: 'http://www.youtube.com/watch?v=SHUvSffmLIQ',
+          thumbnail: 'http://www.youtube.com/embed/SHUvSffmLIQ',
+          type: LinkType.Video,
+        }),
+      ).address,
+    ).toEqual('http://www.youtube.com/watch?v=SHUvSffmLIQ');
+  });
 });
 
 describe('decodeEntry', () => {
@@ -195,7 +244,7 @@ describe('decodeEntry', () => {
       { id: 1, thumbnail: '' },
       { id: 2, thumbnail: '' },
       { id: 3, thumbnail: 'https://i.ytimg.com/vi/SHUvSffmLIQ/hqdefault.jpg' },
-      { id: 4, thumbnail: 'http://i.imgur.com/qfUhh5nt.jpeg' },
+      { id: 4, thumbnail: 'https://i.imgur.com/qfUhh5nt.jpeg' },
     ]);
   });
 
