@@ -1,4 +1,6 @@
-import { MyPreference, type Preferences } from '@frenfit-types';
+import { decodeHTML } from 'entities';
+
+import { MyPreference, type Preferences, type Reactor } from '@frenfit-types';
 
 export const evaluateReactionResponse = (text: string): Preferences => {
   let myPreference: MyPreference = MyPreference.none;
@@ -29,4 +31,18 @@ export const evaluateReactionResponse = (text: string): Preferences => {
     likes,
     myPreference,
   };
+};
+
+export const parseReactors = (html: string): Reactor[] => {
+  const reactors: Reactor[] = [];
+
+  for (const match of html.matchAll(/<a\s+[^>]*href="[^"]*\/([^"/\s]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const username = decodeHTML(match[1]).trim();
+    const displayName = decodeHTML(match[2].replace(/<[^>]*>/g, '')).trim();
+    if (username && displayName) {
+      reactors.push({ username, displayName });
+    }
+  }
+
+  return reactors;
 };

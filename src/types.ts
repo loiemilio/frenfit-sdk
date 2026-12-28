@@ -100,6 +100,16 @@ export type Preferences = {
   myPreference: MyPreference;
 };
 
+export type ReactionKind = 'like' | 'dislike';
+
+export type ReactableType = 'entry' | 'comment';
+
+// The likers fragment only carries a username and a display name
+export type Reactor = {
+  username: string;
+  displayName: string;
+};
+
 export type Origin = string | 'iPhone' | 'iPad' | 'Android';
 
 export type Recipient = {

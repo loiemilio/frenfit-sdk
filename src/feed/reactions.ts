@@ -1,6 +1,7 @@
+import type { ReactableType, ReactionKind } from '@frenfit-types';
 import { ffetch } from '@support/client';
 import { UnexpectedResponseException } from '@support/exceptions';
-import { evaluateReactionResponse } from '@support/reactions';
+import { evaluateReactionResponse, parseReactors } from '@support/reactions';
 
 import { getEntry } from './crud';
 import endpoints from './endpoints';
@@ -42,6 +43,23 @@ export const toggleEntryLike = async (entryId: number) => {
   const text = await likeResponse.text();
 
   return evaluateReactionResponse(text);
+};
+
+export const retrieveReactors = async (id: number, kind: ReactionKind, type: ReactableType) => {
+  const body = new URLSearchParams();
+  body.set('id', String(id));
+  body.set('retrieve', kind);
+  body.set('type', type);
+
+  const response = await ffetch(endpoints.retrieveLikers, {
+    method: 'POST',
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    body,
+  });
+
+  return parseReactors(await response.text());
 };
 
 export const unhideEntry = async (entryId: number) => {

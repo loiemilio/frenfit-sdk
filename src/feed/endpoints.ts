@@ -15,6 +15,9 @@ export default {
     return frontendURL('feed/hideEntry');
   },
   likeEntry: (id: number) => frontendURL('feed/like?id={id}', { id }),
+  get retrieveLikers() {
+    return frontendURL('message/retrieveLikers');
+  },
   get postEntry() {
     return frontendURL('message/postToFrenfi');
   },
