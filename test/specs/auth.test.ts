@@ -171,6 +171,29 @@ describe('getting me', () => {
 
     expect(newMe).toEqual(Object.assign({ type: 'User' }, me));
   });
+
+  test('it decodes html entities in me details', async () => {
+    const me = {
+      avatarUrl: randomString(),
+      fullName: 'ॐM&agrave;ximo&Omega;, bello',
+      id: randomString(),
+      locked: false,
+      username: randomString(),
+    };
+
+    store.remove(ME_KEY);
+
+    fetchMock.get(
+      authEndpoints.me.toString(),
+      mockFrenfitResponse({
+        body: me,
+      }),
+    );
+
+    const newMe = await getMe();
+
+    expect(newMe.fullName).toEqual('ॐMàximoΩ, bello');
+  });
 });
 
 describe('when the runtime follows the login redirect', () => {

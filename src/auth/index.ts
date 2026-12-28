@@ -1,3 +1,5 @@
+import { decodeHTML } from 'entities';
+
 import { clearData, ffetch } from '@support/client';
 import { InvalidCredentialsException, UnexpectedResponseException } from '@support/exceptions';
 import store, { ME_KEY } from '@support/store';
@@ -67,7 +69,7 @@ export const getMe = async (fetch = false): Promise<MeResponse> => {
 
   return {
     avatarUrl: me.avatarUrl ? upgradeToHttps(me.avatarUrl) : me.avatarUrl,
-    fullName: me.fullName,
+    fullName: decodeHTML(me.fullName),
     id: me.id,
     locked: me.locked,
     username: me.username,

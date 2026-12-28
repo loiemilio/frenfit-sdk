@@ -73,4 +73,12 @@ describe('decodeUser', () => {
   test('leaves an absent avatarUrl absent', () => {
     expect(decodeUser(user({})).avatarUrl).toBeUndefined();
   });
+
+  test('decodes html entities in fullName', () => {
+    expect(decodeUser(user({ fullName: 'ॐM&agrave;ximo&Omega;, bello' })).fullName).toEqual('ॐMàximoΩ, bello');
+  });
+
+  test('decodes numeric html entities in fullName', () => {
+    expect(decodeUser(user({ fullName: 'Jos&#233; &#x1F525;' })).fullName).toEqual('José 🔥');
+  });
 });

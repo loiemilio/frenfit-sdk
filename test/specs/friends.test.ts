@@ -113,6 +113,23 @@ describe('friends', () => {
     expect(bio).toStrictEqual(decodeHTML(mock.bio));
   });
 
+  it(`can decode html entities in friend's details`, async () => {
+    const id = Math.ceil(Math.random() * 1000);
+    const mock = {
+      action: Math.random() < 0.5 ? 'follow' : 'unfollow',
+      avatar: randomString(),
+      bio: randomString(),
+      fullname: 'ॐM&agrave;ximo&Omega;, bello',
+      name: randomString(),
+    };
+    const hovercardResponse = context.engine.renderFile('./test/fixtures/hovercard.json', mock);
+
+    fetchMock.get(endpoints.hovercard(id).toString(), hovercardResponse);
+
+    const friend = await getFriend(id);
+    expect(friend.fullName).toStrictEqual(decodeHTML(mock.fullname));
+  });
+
   it(`can read a friend's profile`, async () => {
     const mock = {
       id: Math.ceil(Math.random() * 1000),

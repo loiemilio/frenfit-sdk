@@ -21,7 +21,7 @@ export const getFriend = async (id: number) => {
   return {
     id,
     following: content.action === 'unfollow',
-    fullName: content.name,
+    fullName: decodeHTML(content.name),
     username: content.username,
     avatarUrl: upgradeToHttps(content.image),
   } as User;
